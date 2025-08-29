@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Tracker</title>
+    <style>
+        /* === Login Screen Styles === */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+        }
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            color: #333;
+        }
+        .login-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .login-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* === Top Info Bar Styles === */
+        .top-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e1e5e9;
+            position: relative;
+        }
+
+        .friends-telecom {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .balance-box {
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            padding: 10px;
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            margin: 10px 0;
+            color: #1565c0;
+        }
+
+        .developer-link {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .developer-link a {
+            color: #d32f2f;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .developer-link a:hover {
+            text-decoration: underline;
+        }
+
+        .warning-text {
+            color: red;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* === Password Modal (Hidden by Default) === */
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .password-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .password-input {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .password-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .password-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .password-btn.cancel {
+            background: #ccc;
+            color: #333;
+        }
+        .password-btn.confirm {
+            background: #667eea;
+            color: white;
+        }
+        .password-title {
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* === Hide main content until login === */
+        .main-content {
+            display: none;
+        }
+
+        .main-content.visible {
+            display: block;
+        }
+
+        /* === Original styles below (unchanged) === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            display: none; /* Hidden by default */
+        }
+
+        .form-container.visible {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .add-transaction-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .add-transaction-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .add-transaction-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-transaction-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .form-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .radio-option:hover {
+            border-color: #667eea;
+            background: white;
+        }
+
+        .radio-option input[type="radio"] {
+            margin: 0;
+        }
+
+        .radio-option input[type="radio"]:checked + .radio-label {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .radio-option:has(input[type="radio"]:checked) {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .radio-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .custom-input-container {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .custom-input-container.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .amount-container {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .amount-input {
+            padding-left: 45px;
+        }
+
+        .transaction-type {
+            display: flex;
+            gap: 20px;
+        }
+
+        .type-option {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .type-option:hover {
+            border-color: #667eea;
+            background: white;
+        }
+
+        .type-option.debit:has(input:checked) {
+            border-color: #28a745;
+            background: #f0fff4;
+            color: #28a745;
+        }
+
+        .type-option.credit:has(input:checked) {
+            border-color: #dc3545;
+            background: #fff5f5;
+            color: #dc3545;
+        }
+
+        .type-option input[type="radio"] {
+            display: none;
+        }
+
+        .type-option .type-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            overflow: hidden;
+        }
+
+        .table-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .search-icon:hover {
+            background: #f0f4ff;
+            color: #764ba2;
+        }
+
+        .search-icon:active {
+            background: #e0e8ff;
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e1e5e9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            border-bottom: 2px solid #555;
+        }
+
+        td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #e1e5e9;
+            vertical-align: middle;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .debit-row {
+            background-color: #f0fff4 !important;
+        }
+
+        .credit-row {
+            background-color: #fff5f5 !important;
+        }
+
+        .balance-positive {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .balance-negative {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .transaction-details {
+            max-width: 200px;
+            word-wrap: break-word;
+            text-align: left;
+        }
+
+        .no-transactions {
+            text-align: center;
+            color: #666;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            body {
+                padding: 10px;
+            }
+            
+            .form-container, .table-container {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+            }
+            
+            .transaction-type {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .table-controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .search-container {
+                max-width: 100%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 5px;
+            }
+
+            .transaction-details {
+                max-width: 120px;
+                font-size: 11px;
+            }
+
+            .form-title {
+                font-size: 24px;
+            }
+
+            .table-title {
+                font-size: 20px;
+            }
+
+            .add-transaction-btn {
+                font-size: 16px;
+                padding: 12px 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container, .table-container {
+                padding: 15px;
+            }
+
+            .radio-option {
+                min-width: 100px;
+                padding: 8px 12px;
+            }
+
+            .search-input {
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+
+            .form-input {
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <div class="login-title">Login Required</div>
+            <input type="text" id="username" class="login-input" placeholder="Username" />
+            <input type="password" id="password" class="login-input" placeholder="Password" />
+            <button class="login-btn" onclick="checkLogin()">Login</button>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden until login) -->
+    <div class="main-content" id="mainContent">
+
+        <div class="container">
+
+            <!-- Top Info Section -->
+            <div class="top-info">
+                <div class="friends-telecom">Friends Telecom</div>
+
+                <div class="balance-box" id="balanceDisplay">
+                    Remaining Balance: ৳0.00
+                </div>
+
+                <div class="developer-link">
+                    <a href="#" onclick="openWhatsApp()">Developed by JUNAYEDUR RAHMAN</a>
+                </div>
+
+                <div class="warning-text">
+                    (এই সাইটটি শুধুমাত্র দেখার জন্য দেওয়া হয়েছে। অনুগ্রহ করে কিছুতেই ক্লিক করবেন না বা কোনো পরিবর্তন করার চেষ্টা করবেন না। এটি কেবলমাত্র দেলোয়ার জন্য অ্যাক্সেস দেওয়া হয়েছে।)
+                </div>
+            </div>
+
+            <!-- Add Transaction Button -->
+            <div class="add-transaction-container">
+                <button class="add-transaction-btn" onclick="requestAddTransaction()">Add Transaction</button>
+            </div>
+
+            <!-- Password Modal (Now conditionally shown) -->
+            <div class="password-modal" id="passwordModal">
+                <div class="password-content">
+                    <div class="password-title" id="passwordTitle">Enter Password</div>
+                    <input type="password" class="password-input" id="passwordInput" placeholder="Enter password">
+                    <div class="password-buttons">
+                        <button class="password-btn cancel" onclick="closePasswordModal()">Cancel</button>
+                        <button class="password-btn confirm" onclick="confirmPassword()">Confirm</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Form (Hidden by default) -->
+            <div class="form-container" id="transactionForm">
+                <h1 class="form-title">Transaction Form</h1>
+                
+                <form id="transactionFormElement">
+                    <!-- Date and Time Field -->
+                    <div class="form-group">
+                        <label for="datetime" class="form-label">Date & Time</label>
+                        <input type="datetime-local" id="datetime" name="datetime" class="form-input" required>
+                    </div>
+
+                    <!-- Transaction Details -->
+                    <div class="form-group">
+                        <label for="details" class="form-label">Transaction Details</label>
+                        <textarea id="details" name="details" class="form-input textarea" placeholder="Enter transaction details..." required></textarea>
+                    </div>
+
+                    <!-- Payment Methods -->
+                    <div class="form-group">
+                        <label class="form-label">Payment Method</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="method" value="bank" required>
+                                <span class="radio-label">Bank</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="method" value="nagad" required>
+                                <span class="radio-label">Nagad</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="method" value="bkash" required>
+                                <span class="radio-label">Bkash</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="method" value="others" id="othersRadio" required>
+                                <span class="radio-label">Others</span>
+                            </label>
+                        </div>
+                        
+                        <!-- Custom Input for Others -->
+                        <div class="custom-input-container" id="customInputContainer">
+                            <input type="text" id="customMethod" name="customMethod" class="form-input" placeholder="Please specify payment method...">
+                        </div>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="form-group">
+                        <label for="amount" class="form-label">Amount</label>
+                        <div class="amount-container">
+                            <span class="currency-symbol">৳</span>
+                            <input type="number" id="amount" name="amount" class="form-input amount-input" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <!-- Transaction Type -->
+                    <div class="form-group">
+                        <label class="form-label">Transaction Type</label>
+                        <div class="transaction-type">
+                            <label class="type-option debit">
+                                <input type="radio" name="type" value="debit" required>
+                                <span class="type-icon">+</span>
+                                <span class="type-label">Credit(জমা) </span>
+                            </label>
+                            <label class="type-option credit">
+                                <input type="radio" name="type" value="credit" required>
+                                <span class="type-icon">-</span>
+                                <span class="type-label"> Debit(খরচ)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="submit-btn">Submit Transaction</button>
+                </form>
+            </div>
+
+            <!-- Transaction Table -->
+            <div class="table-container">
+                <h2 class="table-title">Transaction History</h2>
+                
+                <div class="table-controls">
+                    <div class="search-container">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search by date, details, or method...">
+                        <span class="search-icon" onclick="performSearch()">🔍</span>
+                    </div>
+                    <button class="clear-btn" onclick="requestClearAll()">Clear All Transactions</button>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table id="transactionTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Date & Time</th>
+                                <th>Details</th>
+                                <th>Methods</th>
+                                <th>Amount</th>
+                                <th>Debit/Credit</th>
+                                <th>Remaining Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionTableBody">
+                            <tr>
+                                <td colspan="7" class="no-transactions">No transactions yet. Add your first transaction above!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentBalance = 0;
+        let transactions = [];
+        const ADD_PASSWORD = "add123"; // Password for Add Transaction
+        const CLEAR_PASSWORD = "clear456"; // Password for Clear All
+        const LOGIN_USERNAME = "dev";
+        const LOGIN_PASSWORD = "123";
+        const STORAGE_KEY = 'transactionTracker_data';
+
+        // Check login
+        function checkLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === LOGIN_USERNAME && password === LOGIN_PASSWORD) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainContent').classList.add('visible');
+                loadFromStorage();
+                updateBalanceDisplay();
+            } else {
+                alert("❌ Invalid username or password");
+            }
+        }
+
+        // Open WhatsApp
+        function openWhatsApp() {
+            const phoneNumber = "+8801761482306";
+            const message = encodeURIComponent("Ami delower er site theke esechi");
+            const url = `https://wa.me/${phoneNumber}?text=${message}`;
+            window.open(url, '_blank');
+        }
+
+        // Update balance display
+        function updateBalanceDisplay() {
+            const balanceText = currentBalance >= 0 
+                ? `Remaining Balance: ৳${currentBalance.toFixed(2)}` 
+                : `Remaining Balance: ৳${Math.abs(currentBalance).toFixed(2)} (Due)`;
+            document.getElementById('balanceDisplay').textContent = balanceText;
+        }
+
+        // Save data to localStorage
+        function saveToStorage() {
+            const data = {
+                currentBalance,
+                transactions
+            };
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (error) {
+                console.warn('Could not save to localStorage:', error);
+            }
+        }
+
+        // Load data from localStorage
+        function loadFromStorage() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    currentBalance = parsed.currentBalance || 0;
+                    transactions = parsed.transactions || [];
+                    displayAllTransactions();
+                    updateBalanceDisplay();
+                }
+            } catch (error) {
+                console.warn('Could not load from localStorage:', error);
+            }
+        }
+
+        // Handle "Others" option to show/hide custom input
+        const othersRadio = document.getElementById('othersRadio');
+        const customInputContainer = document.getElementById('customInputContainer');
+        const customInput = document.getElementById('customMethod');
+        const methodRadios = document.querySelectorAll('input[name="method"]');
+
+        methodRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'others') {
+                    customInputContainer.classList.add('show');
+                    customInput.required = true;
+                } else {
+                    customInputContainer.classList.remove('show');
+                    customInput.required = false;
+                    customInput.value = '';
+                }
+            });
+        });
+
+        // Set current Bangladesh date and time as default
+        function setBangladeshDateTime() {
+            const now = new Date();
+            const bangladeshTime = new Date(now.getTime() + (6 * 60 * 60 * 1000));
+            
+            const year = bangladeshTime.getUTCFullYear();
+            const month = String(bangladeshTime.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(bangladeshTime.getUTCDate()).padStart(2, '0');
+            const hours = String(bangladeshTime.getUTCHours()).padStart(2, '0');
+            const minutes = String(bangladeshTime.getUTCMinutes()).padStart(2, '0');
+            
+            const formattedDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+            document.getElementById('datetime').value = formattedDateTime;
+        }
+
+        // Request Add Transaction: Show modal
+        function requestAddTransaction() {
+            document.getElementById('passwordTitle').textContent = 'Enter password to add a transaction:';
+            document.getElementById('passwordModal').style.display = 'flex';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordInput').focus();
+            window.pendingAction = 'add';
+        }
+
+        // Request Clear All: Show modal
+        function requestClearAll() {
+            document.getElementById('passwordTitle').textContent = 'Enter password to clear all transactions:';
+            document.getElementById('passwordModal').style.display = 'flex';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordInput').focus();
+            window.pendingAction = 'clear';
+        }
+
+        // Close modal
+        function closePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+        }
+
+        // Confirm password and perform action
+        function confirmPassword() {
+            const password = document.getElementById('passwordInput').value;
+            const action = window.pendingAction;
+
+            if (action === 'add' && password === ADD_PASSWORD) {
+                document.getElementById('transactionForm').classList.add('visible');
+                setBangladeshDateTime();
+                closePasswordModal();
+            } else if (action === 'clear' && password === CLEAR_PASSWORD) {
+                if (confirm('Are you sure you want to clear all transactions? This cannot be undone.')) {
+                    currentBalance = 0;
+                    transactions = [];
+                    document.getElementById('transactionTableBody').innerHTML = '<tr><td colspan="7" class="no-transactions">No transactions yet. Add your first transaction above!</td></tr>';
+                    try {
+                        localStorage.removeItem(STORAGE_KEY);
+                    } catch (e) {}
+                    document.getElementById('searchInput').value = '';
+                    updateBalanceDisplay();
+                }
+                closePasswordModal();
+            } else {
+                alert('❌ Incorrect password');
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        // Format date and time for display
+        function formatDateTime(dateTimeString) {
+            const date = new Date(dateTimeString);
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            };
+            return date.toLocaleString('en-GB', options);
+        }
+
+        // Format amount with currency
+        function formatAmount(amount) {
+            return `৳${parseFloat(amount).toFixed(2)}`;
+        }
+
+        // Add transaction to table
+        function addTransactionToTable(transactionData) {
+            const amount = parseFloat(transactionData.amount);
+            
+            // Update balance
+            if (transactionData.type === 'debit') {
+                currentBalance += amount;
+            } else {
+                currentBalance -= amount;
+            }
+
+            const transaction = {
+                ...transactionData,
+                balance: currentBalance,
+                date: transactionData.datetime.split('T')[0]
+            };
+
+            // Add new transaction at the beginning of the array
+            transactions.unshift(transaction);
+            
+            saveToStorage();
+            displayAllTransactions();
+            updateBalanceDisplay(); // Update balance display
+        }
+
+        // Search transactions (simplified: searches date, details, method)
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            searchTransactions(query);
+        }
+
+        function searchTransactions(query = null) {
+            if (!query) {
+                displayAllTransactions();
+                return;
+            }
+
+            const filtered = transactions.filter(t =>
+                t.datetime.includes(query) ||
+                t.details.toLowerCase().includes(query) ||
+                t.method.toLowerCase().includes(query)
+            );
+
+            const tableBody = document.getElementById('transactionTableBody');
+            tableBody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="no-transactions">No matching transactions found.</td></tr>';
+            } else {
+                filtered.forEach((t, i) => {
+                    const row = createTransactionRow(t, i + 1);
+                    tableBody.appendChild(row);
+                });
+            }
+        }
+
+        // Create transaction row
+        function createTransactionRow(transaction, displayNumber) {
+            const row = document.createElement('tr');
+            row.className = transaction.type === 'debit' ? 'debit-row' : 'credit-row';
+            
+            const balanceClass = transaction.balance >= 0 ? 'balance-positive' : 'balance-negative';
+            
+            row.innerHTML = `
+                <td>${displayNumber}</td>
+                <td>${formatDateTime(transaction.datetime)}</td>
+                <td class="transaction-details">${transaction.details}</td>
+                <td>${transaction.method}</td>
+                <td>${formatAmount(transaction.amount)}</td>
+                <td style="text-transform: uppercase; font-weight: 600; color: ${transaction.type === 'debit' ? '#28a745' : '#dc3545'}">${transaction.type}</td>
+                <td class="${balanceClass}">${formatAmount(transaction.balance)}</td>
+            `;
+            
+            return row;
+        }
+
+        // Display all transactions
+        function displayAllTransactions() {
+            const tableBody = document.getElementById('transactionTableBody');
+            tableBody.innerHTML = '';
+
+            if (transactions.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="no-transactions">No transactions yet. Add your first transaction above!</td></tr>';
+            } else {
+                transactions.forEach((transaction, index) => {
+                    const displayNumber = index + 1;
+                    const row = createTransactionRow(transaction, displayNumber);
+                    tableBody.appendChild(row);
+                });
+            }
+        }
+
+        // Enhanced search: real-time filtering
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.trim().toLowerCase();
+            if (query === '') {
+                displayAllTransactions();
+            } else {
+                searchTransactions(query);
+            }
+        });
+
+        // Form submission handler
+        document.getElementById('transactionFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {};
+            
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            if (data.method === 'others') {
+                data.method = data.customMethod;
+                delete data.customMethod;
+            }
+            
+            addTransactionToTable(data);
+            
+            this.reset();
+            setBangladeshDateTime();
+            
+            customInputContainer.classList.remove('show');
+            customInput.required = false;
+            
+            document.getElementById('searchInput').value = '';
+            
+            const submitBtn = document.querySelector('.submit-btn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Congratulations, Delower. Your Transaction Added Successfully!';
+            submitBtn.style.background = '#28a745';
+            
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }, 7000);
+        });
+
+        // Amount input formatting
+        const amountInput = document.getElementById('amount');
+        amountInput.addEventListener('blur', function() {
+            let value = this.value;
+            if (value && !isNaN(value)) {
+                this.value = parseFloat(value).toFixed(2);
+            }
+        });
+
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Page starts with login screen
+        });
+
+        // Touch event handlers for mobile
+        document.querySelector('.search-icon').addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            this.style.background = '#e0e8ff';
+        });
+
+        document.querySelector('.search-icon').addEventListener('touchend', function(e) {
+            e.preventDefault();
+            this.style.background = '';
+            performSearch();
+        });
+    </script>
+
+</body>
+</html>
